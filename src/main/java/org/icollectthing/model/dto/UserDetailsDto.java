@@ -4,8 +4,13 @@ import org.icollectthing.model.entity.Item;
 import org.icollectthing.model.entity.User;
 
 import java.util.List;
-import java.util.Set;
 
+
+/**
+ * This dto is for displaying both user details
+ * and their items
+ * todo: make collections that contain items
+ */
 public class UserDetailsDto {
 
     private User user;

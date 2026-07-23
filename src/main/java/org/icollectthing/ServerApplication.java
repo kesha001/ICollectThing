@@ -1,7 +1,9 @@
 package org.icollectthing;
 
+import org.icollectthing.model.entity.Collection;
 import org.icollectthing.model.entity.Item;
 import org.icollectthing.model.entity.User;
+import org.icollectthing.repository.CollectionRepository;
 import org.icollectthing.repository.ItemRepository;
 import org.icollectthing.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -24,16 +26,27 @@ public class ServerApplication {
     @Autowired
     ItemRepository itemRepository;
 
+    @Autowired
+    CollectionRepository collectionRepository;
+
     @Bean
     public CommandLineRunner commandLineRunner() {
         return args -> {
-            User u = new User("Dalo", "Malo@gmial.com");
-            AggregateReference<User, Long> me = AggregateReference.to(userRepository.save(u).getId());
+            User me = new User("Dalo", "Dalo@yahoo.com");
+            AggregateReference<User, Long> meRef = AggregateReference.to(userRepository.save(me).getId());
 
-            Item item = new Item("Super duper ", null, me);
+            User me2 = new User("Miko", "Miko@gmail.com");
+            AggregateReference<User, Long> meRef2 = AggregateReference.to(userRepository.save(me2).getId());
+
+            Collection myCol = new Collection("My funny collection", "so funny!", meRef);
+            AggregateReference<Collection, Long> myColRef = AggregateReference.to(collectionRepository.save(myCol).getOwner().getId());
+
+
+            Item item = new Item("Super duper ", null, meRef, myColRef);
+            Item item2 = new Item("Super 2 ", null, meRef, myColRef);
 
             itemRepository.save(item);
-//            userRepository.save(u);
+            itemRepository.save(item2);
         };
     }
 }

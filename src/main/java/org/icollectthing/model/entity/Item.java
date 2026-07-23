@@ -13,14 +13,27 @@ public class Item {
     @Id
     private Long id;
 
-    @Column("ITEM_NAME")
+    @Column("NAME")
     private String name;
 
-    @Column("ITEM_DESCRIPTION")
+    @Column("DESCRIPTION")
     private String description;
 
     @Column("OWNER")
     private AggregateReference<User, Long> owner;
+
+    @Column("COLLECTION")
+    private AggregateReference<Collection, Long> collection;
+
+
+
+    public Item(String name, String description, AggregateReference<User, Long> owner,
+                AggregateReference<Collection, Long> collection) {
+        this.name = name;
+        this.description = description;
+        this.owner = owner;
+        this.collection = collection;
+    }
 
     public AggregateReference<User, Long> getOwner() {
         return owner;
@@ -28,12 +41,12 @@ public class Item {
 
     public Item() {
     }
-
-    public Item(String name, String description, AggregateReference<User, Long> owner) {
-        this.name = name;
-        this.description = description;
-        this.owner = owner;
-    }
+//
+//    public Item(String name, String description, AggregateReference<User, Long> owner) {
+//        this.name = name;
+//        this.description = description;
+//        this.owner = owner;
+//    }
 
     public void setOwner(AggregateReference<User, Long> owner) {
         this.owner = owner;
@@ -79,5 +92,13 @@ public class Item {
 
     public void setDescription(String description) {
         this.description = description;
+    }
+
+    public AggregateReference<Collection, Long> getCollection() {
+        return collection;
+    }
+
+    public void setCollection(AggregateReference<Collection, Long> collection) {
+        this.collection = collection;
     }
 }

@@ -14,9 +14,9 @@ public class User {
     private @Id Long id;
 
     // important to have caps on for names
-    @Column(value="USER_NAME")
+    @Column(value="NAME")
     private String name;
-    @Column(value="USER_EMAIL")
+    @Column(value="EMAIL")
     private String email;
 
     public User() {}
