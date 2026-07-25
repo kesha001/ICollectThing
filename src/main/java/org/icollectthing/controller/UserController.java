@@ -1,12 +1,15 @@
 package org.icollectthing.controller;
 
-import org.icollectthing.model.dto.UserDetailsDto;
+import org.icollectthing.model.dto.UsersCollectionsDto;
+import org.icollectthing.model.entity.Collection;
 import org.icollectthing.model.entity.Item;
 import org.icollectthing.model.entity.User;
+import org.icollectthing.service.CollectionService;
 import org.icollectthing.service.ItemService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -32,52 +35,77 @@ public class UserController {
     @Autowired
     private final ItemService itemService;
 
-    public UserController(UserService userService, ItemService itemService) {
+    @Autowired
+    private final CollectionService collectionService;
+
+    public UserController(UserService userService, ItemService itemService, CollectionService collectionService) {
         this.userService = userService;
         this.itemService = itemService;
+        this.collectionService = collectionService;
     }
 
+//    do i need it?
     @GetMapping("/")
-    public String getUsers(){
-        return "List of all the users";
+    public ResponseEntity<List<User>> getUsers(){
+
+        List<User> users = userService.findAllUsers();
+
+        return new ResponseEntity<List<User>>(users, HttpStatus.OK);
     }
 
     @GetMapping("/{id}")
-    public User getUserById(@PathVariable Long id){
-        return userService.findUserById(id);
-    }
+    public ResponseEntity<User> getUserById(@PathVariable Long id){
+        User user = userService.findUserById(id);
 
-    @GetMapping("/{id}/details")
-    public ResponseEntity<UserDetailsDto> getUserDetailsById(@PathVariable Long id){
-        User u = userService.findUserById(id);
-        if (u == null)
+        if (user == null) {
             return new ResponseEntity<>(HttpStatus.NOT_FOUND);
+        }
 
-        List<Item> userItems = itemService.findItemsByUserId(u.getId());
-        return new ResponseEntity<UserDetailsDto>(new UserDetailsDto(u, userItems), HttpStatus.OK);
+        return new ResponseEntity<User>(user, HttpStatus.OK);
     }
 
     @PostMapping("/")
     @ResponseStatus(HttpStatus.CREATED)
-    public String addUser(){
-        return "Used should be added here";
+    public ResponseEntity<User> addUser(@RequestBody User user){
+
+        User createdUser = userService.createUser(user);
+        // TODO: Add more validations
+
+        if (createdUser == null) {
+            // could not create user (e.g. duplicate)
+            // TODO: add actual message in response mb with  HttpHeaders headers = new HttpHeaders();
+            return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
+        }
+        // user created
+        return new ResponseEntity<User>(createdUser, HttpStatus.CREATED);
     }
 
     @PutMapping("/{id}")
     @ResponseStatus(HttpStatus.OK)
-    public String updateUser(@PathVariable Long id) {
-        return String.format("User with id %s updated!", id);
+    public ResponseEntity<User> updateUser(@PathVariable Long id, @RequestBody User user) {
+        User updatedUser = userService.updateUser(user).orElse(null);
+
+        if (updatedUser == null){
+            return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
+        }
+
+        return new ResponseEntity<User>(updatedUser, HttpStatus.OK);
     }
 
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void deleteUser() {
-        return;
+    public void deleteUser(@PathVariable Long id) {
+        userService.deleteUserById(id);
     }
 
-    @GetMapping("/connect")
-    public void connect(){
-//        userService.connect();
+    @GetMapping("/{id}/collections")
+    public ResponseEntity<UsersCollectionsDto> getUserDetailsById(@PathVariable Long id){
+        User u = userService.findUserById(id);
+        if (u == null)
+            return new ResponseEntity<>(HttpStatus.NOT_FOUND);
+
+        List<Collection> userCollections = collectionService.findCollectionsByUserId(u.getId());
+        return new ResponseEntity<UsersCollectionsDto>(new UsersCollectionsDto(u, userCollections), HttpStatus.OK);
     }
 
 }

@@ -5,11 +5,9 @@ import org.icollectthing.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import java.sql.Connection;
-import java.sql.DriverManager;
-import java.sql.SQLException;
-import java.sql.ResultSet;
-import java.sql.Statement;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
 
 @Service
 public class UserService {
@@ -21,7 +19,51 @@ public class UserService {
         this.userRepository = userRepository;
     }
 
+    public List<User> findAllUsers() {
+        List<User> res = new ArrayList<>();
+        userRepository.findAll().forEach(res::add);
+
+        return res;
+    }
+
+    public boolean deleteUserById(Long userId) {
+        User existingUser = userRepository.findById(userId).orElse(null);
+        if (existingUser == null) {
+            return false;
+        }
+        userRepository.deleteById(userId);
+        return true;
+    }
+
     public User findUserById(Long userId) {
         return userRepository.findById(userId).orElse(null);
     }
+
+    public User findUserByEmail(String email) {
+        return userRepository.findUserByEmail(email).orElse(null);
+    }
+
+    public User createUser(User newUser) {
+
+        User existingUser = this.findUserByEmail(newUser.getEmail());
+
+        if (existingUser == null) {
+            return userRepository.save(newUser);
+        }
+//        duplicate detected
+        return null;
+    }
+
+    public Optional<User> updateUser(User updatedUser) {
+        User existingUser = this.findUserByEmail(updatedUser.getEmail());
+
+        if (existingUser == null) {
+            return Optional.empty();
+        }
+
+        // TODO: may be more fields after adding or make constructor to update fields
+        existingUser.setName(updatedUser.getName());
+        return Optional.of(userRepository.save(existingUser));
+    }
+
 }
