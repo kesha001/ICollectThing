@@ -1,5 +1,6 @@
 package org.icollectthing.model.entity;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.jdbc.core.mapping.AggregateReference;
 import org.springframework.data.relational.core.mapping.Column;
@@ -41,13 +42,8 @@ public class Item {
 
     public Item() {
     }
-//
-//    public Item(String name, String description, AggregateReference<User, Long> owner) {
-//        this.name = name;
-//        this.description = description;
-//        this.owner = owner;
-//    }
 
+    // TODO: DO I NEED TO HAVE POSSIBLITY TO SETT OWNER AS NULL?
     public void setOwner(AggregateReference<User, Long> owner) {
         this.owner = owner;
     }
@@ -56,9 +52,29 @@ public class Item {
         return name;
     }
 
-    public Item(String name, String description) {
+    public void setName(String name) {
         this.name = name;
+    }
+
+    public String getDescription() {
+        return description;
+    }
+
+    public void setDescription(String description) {
         this.description = description;
+    }
+
+    public AggregateReference<Collection, Long> getCollection() {
+        return collection;
+    }
+
+    // TODO: DO I NEED TO HAVE POSSIBLITY TO SETT COLLECTION AS NULL?
+    public void setCollection(AggregateReference<Collection, Long> collection) {
+        this.collection = collection;
+    }
+
+    public Long getId() {
+        return id;
     }
 
     @Override
@@ -80,25 +96,5 @@ public class Item {
     @Override
     public int hashCode() {
         return Objects.hash(id, name, description);
-    }
-
-    public void setName(String name) {
-        this.name = name;
-    }
-
-    public String getDescription() {
-        return description;
-    }
-
-    public void setDescription(String description) {
-        this.description = description;
-    }
-
-    public AggregateReference<Collection, Long> getCollection() {
-        return collection;
-    }
-
-    public void setCollection(AggregateReference<Collection, Long> collection) {
-        this.collection = collection;
     }
 }

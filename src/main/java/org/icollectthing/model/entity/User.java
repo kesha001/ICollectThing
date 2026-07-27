@@ -3,6 +3,7 @@ package org.icollectthing.model.entity;
 
 // Required identifier property not found for class spring
 // this error was because I used jakarta id not srping id
+import com.fasterxml.jackson.annotation.JsonProperty;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.relational.core.mapping.Table;
 import org.springframework.data.relational.core.mapping.Column;
@@ -11,7 +12,9 @@ import java.util.Objects;
 
 @Table(name="USERS")
 public class User {
-    private @Id Long id;
+
+    @Id
+    private Long id;
 
     // important to have caps on for names
     @Column(value="NAME")
@@ -26,6 +29,7 @@ public class User {
         this.email = email;
     }
 
+    // TODO: POSSIBILITY TO CHANGE EMAIL?
     public String getEmail() {
         return email;
     }
@@ -33,14 +37,6 @@ public class User {
     public Long getId() {
         return id;
     }
-
-//    public void setId(Long id) {
-//        this.id = id;
-//    }
-
-//    public void setEmail(String email) {
-//        this.email = email;
-//    }
 
     public String getName() {
         return name;

@@ -1,6 +1,7 @@
 package org.icollectthing.service;
 
 import org.icollectthing.model.entity.User;
+import org.icollectthing.repository.CollectionRepository;
 import org.icollectthing.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -14,6 +15,9 @@ public class UserService {
 
     @Autowired
     private UserRepository userRepository;
+
+//    @Autowired
+//    private CollectionRepository collectionRepository;
 
     public UserService(UserRepository userRepository) {
         this.userRepository = userRepository;
@@ -31,6 +35,15 @@ public class UserService {
         if (existingUser == null) {
             return false;
         }
+
+        // This type of solution if we want to leave objects
+        // that oser owns instead of deleting them
+//        collectionRepository.findByOwner(existingUser.getId())
+//                .forEach((c) -> {
+//                    c.setOwner(null);
+//                    collectionRepository.save(c);
+//                });
+
         userRepository.deleteById(userId);
         return true;
     }
@@ -54,8 +67,8 @@ public class UserService {
         return null;
     }
 
-    public Optional<User> updateUser(User updatedUser) {
-        User existingUser = this.findUserByEmail(updatedUser.getEmail());
+    public Optional<User> updateUser(Long userId, User updatedUser) {
+        User existingUser = userRepository.findById(updatedUser.getId()).orElse(null);
 
         if (existingUser == null) {
             return Optional.empty();

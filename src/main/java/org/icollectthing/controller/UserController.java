@@ -2,7 +2,6 @@ package org.icollectthing.controller;
 
 import org.icollectthing.model.dto.UsersCollectionsDto;
 import org.icollectthing.model.entity.Collection;
-import org.icollectthing.model.entity.Item;
 import org.icollectthing.model.entity.User;
 import org.icollectthing.service.CollectionService;
 import org.icollectthing.service.ItemService;
@@ -66,7 +65,7 @@ public class UserController {
 
     @PostMapping("/")
     @ResponseStatus(HttpStatus.CREATED)
-    public ResponseEntity<User> addUser(@RequestBody User user){
+    public ResponseEntity<User> createUser(@RequestBody User user){
 
         User createdUser = userService.createUser(user);
         // TODO: Add more validations
@@ -83,7 +82,7 @@ public class UserController {
     @PutMapping("/{id}")
     @ResponseStatus(HttpStatus.OK)
     public ResponseEntity<User> updateUser(@PathVariable Long id, @RequestBody User user) {
-        User updatedUser = userService.updateUser(user).orElse(null);
+        User updatedUser = userService.updateUser(id, user).orElse(null);
 
         if (updatedUser == null){
             return new ResponseEntity<>(HttpStatus.BAD_REQUEST);

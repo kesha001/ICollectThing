@@ -41,12 +41,20 @@ public class ServerApplication {
             Collection myCol = new Collection("My funny collection", "so funny!", meRef);
             AggregateReference<Collection, Long> myColRef = AggregateReference.to(collectionRepository.save(myCol).getOwner().getId());
 
+            Collection myCol2 = new Collection("My funny SECOND collection", "so funny!", meRef2);
+            AggregateReference<Collection, Long> myColRef2 = AggregateReference.to(collectionRepository.save(myCol2).getOwner().getId());
+
 
             Item item = new Item("Super duper ", null, meRef, myColRef);
             Item item2 = new Item("Super 2 ", null, meRef, myColRef);
 
+            Item item3 = new Item("SUPER ITEM WITH MEREF2 MYCOLREF2 ", null, meRef2, myColRef2);
+            Item item4 = new Item("Super 2 MEREF MYCOLREF2 ", null, meRef, myColRef2);
+
             itemRepository.save(item);
             itemRepository.save(item2);
+            itemRepository.save(item3);
+            itemRepository.save(item4);
         };
     }
 }

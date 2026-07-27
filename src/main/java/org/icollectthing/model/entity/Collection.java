@@ -29,6 +29,12 @@ public class Collection {
         this.owner = owner;
     }
 
+    public Collection(String name, String description, Long ownerId) {
+        this.name = name;
+        this.description = description;
+        this.owner = AggregateReference.<User, Long>to(ownerId);
+    }
+
     public Collection() {
     }
 
@@ -48,8 +54,12 @@ public class Collection {
         this.description = description;
     }
 
+    // TODO: DO I NEED TO HAVE POSSIBLITY TO SETT OWNER AS NULL?
     public void setOwner(AggregateReference<User, Long> owner) {
         this.owner = owner;
+    }
+    public void setOwner(Long ownerId) {
+        this.owner = AggregateReference.<User, Long>to(ownerId);
     }
 
     public Long getId() {
