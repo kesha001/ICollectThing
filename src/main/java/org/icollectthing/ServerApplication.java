@@ -12,6 +12,7 @@ import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.context.annotation.Bean;
 import org.springframework.data.jdbc.core.mapping.AggregateReference;
+import org.springframework.security.crypto.password.PasswordEncoder;
 
 @SpringBootApplication
 public class ServerApplication {
@@ -29,13 +30,19 @@ public class ServerApplication {
     @Autowired
     CollectionRepository collectionRepository;
 
+    @Autowired
+    PasswordEncoder passwordEncoder;
+
     @Bean
     public CommandLineRunner commandLineRunner() {
         return args -> {
-            User me = new User("Dalo", "Dalo@yahoo.com");
+
+            String testPass = passwordEncoder.encode("password");
+
+            User me = new User("Dalo", "Dalo@yahoo.com", testPass);
             AggregateReference<User, Long> meRef = AggregateReference.to(userRepository.save(me).getId());
 
-            User me2 = new User("Miko", "Miko@gmail.com");
+            User me2 = new User("Miko", "Miko@gmail.com", testPass);
             AggregateReference<User, Long> meRef2 = AggregateReference.to(userRepository.save(me2).getId());
 
             Collection myCol = new Collection("My funny collection", "so funny!", meRef);

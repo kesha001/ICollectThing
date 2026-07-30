@@ -22,6 +22,9 @@ public class User {
     @Column(value="EMAIL")
     private String email;
 
+    @Column(value="PASSWORD_HASH")
+    private String passwordHash;
+
     public User() {}
 
     public User(String name, String email){
@@ -44,6 +47,16 @@ public class User {
 
     public void setName(String name) {
         this.name = name;
+    }
+
+    public User(String name, String email, String passwordHash) {
+        this.name = name;
+        this.email = email;
+        this.passwordHash = passwordHash;
+    }
+
+    public void setPasswordHash(String passwordHash) {
+        this.passwordHash = passwordHash;
     }
 
     @Override
