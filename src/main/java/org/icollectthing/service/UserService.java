@@ -1,9 +1,13 @@
 package org.icollectthing.service;
 
 import org.icollectthing.model.entity.User;
-import org.icollectthing.repository.CollectionRepository;
 import org.icollectthing.repository.UserRepository;
+import org.icollectthing.security.CustomUserDetails;
+import org.jspecify.annotations.NonNull;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -11,7 +15,7 @@ import java.util.List;
 import java.util.Optional;
 
 @Service
-public class UserService {
+public class UserService implements UserDetailsService{
 
     @Autowired
     private UserRepository userRepository;
@@ -75,8 +79,16 @@ public class UserService {
         }
 
         // TODO: may be more fields after adding or make constructor to update fields
-        existingUser.setName(updatedUser.getName());
+        existingUser.setUsername(updatedUser.getUsername());
         return Optional.of(userRepository.save(existingUser));
     }
 
+    @Override
+    public UserDetails loadUserByUsername(@NonNull String username) throws UsernameNotFoundException {
+        User user = userRepository.findUserByUsername(username)
+                .orElseThrow(() -> new UsernameNotFoundException("User not found"));
+
+        CustomUserDetails userDetails = new CustomUserDetails(user);
+        return userDetails;
+    }
 }

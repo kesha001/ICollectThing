@@ -2,12 +2,18 @@ package org.icollectthing.model.entity;
 
 
 // Required identifier property not found for class spring
-// this error was because I used jakarta id not srping id
-import com.fasterxml.jackson.annotation.JsonProperty;
+// this error was because I used jakarta id not spring id
+import jakarta.validation.constraints.NotNull;
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.relational.core.mapping.Table;
 import org.springframework.data.relational.core.mapping.Column;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.userdetails.UserDetails;
 
+import java.util.Collection;
+import java.util.List;
 import java.util.Objects;
 
 @Table(name="USERS")
@@ -17,18 +23,18 @@ public class User {
     private Long id;
 
     // important to have caps on for names
-    @Column(value="NAME")
-    private String name;
+    @Column(value="USERNAME")
+    private String username;
     @Column(value="EMAIL")
     private String email;
 
-    @Column(value="PASSWORD_HASH")
-    private String passwordHash;
+    @Column(value="PASSWORD")
+    private String password;
 
     public User() {}
 
-    public User(String name, String email){
-        this.name = name;
+    public User(String username, String email){
+        this.username = username;
         this.email = email;
     }
 
@@ -41,27 +47,31 @@ public class User {
         return id;
     }
 
-    public String getName() {
-        return name;
+    public @Nullable String getPassword() {
+        return password;
     }
 
-    public void setName(String name) {
-        this.name = name;
+    public @NullMarked String getUsername() {
+        return username;
     }
 
-    public User(String name, String email, String passwordHash) {
-        this.name = name;
+    public void setUsername(String username) {
+        this.username = username;
+    }
+
+    public User(String username, String email, String password) {
+        this.username = username;
         this.email = email;
-        this.passwordHash = passwordHash;
+        this.password = password;
     }
 
-    public void setPasswordHash(String passwordHash) {
-        this.passwordHash = passwordHash;
+    public void setPassword(String password) {
+        this.password = password;
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(this.id, this.name, this.email);
+        return Objects.hash(this.id, this.username, this.email);
     }
 
     @Override
@@ -72,13 +82,13 @@ public class User {
         if (!(o instanceof User))
             return false;
         User user = (User) o;
-        return Objects.equals(this.id, user.id) && Objects.equals(this.name, user.name)
+        return Objects.equals(this.id, user.id) && Objects.equals(this.username, user.username)
                 && Objects.equals(this.email, user.email);
     }
 
     @Override
     public String toString() {
-        return "User{" + "id=" + this.id + ", name='" + this.name + '\'' + ", email='" + this.email + '\'' + '}';
+        return "User{" + "id=" + this.id + ", name='" + this.username + '\'' + ", email='" + this.email + '\'' + '}';
     }
 
 

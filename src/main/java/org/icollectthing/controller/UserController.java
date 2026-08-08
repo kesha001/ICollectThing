@@ -3,10 +3,12 @@ package org.icollectthing.controller;
 import org.icollectthing.model.dto.UsersCollectionsDto;
 import org.icollectthing.model.entity.Collection;
 import org.icollectthing.model.entity.User;
+import org.icollectthing.security.CustomUserDetails;
 import org.icollectthing.service.CollectionService;
 import org.icollectthing.service.ItemService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
@@ -105,6 +107,16 @@ public class UserController {
 
         List<Collection> userCollections = collectionService.findCollectionsByUserId(u.getId());
         return new ResponseEntity<UsersCollectionsDto>(new UsersCollectionsDto(u, userCollections), HttpStatus.OK);
+    }
+
+
+
+    @GetMapping("/profile")
+    public String getProfile(@AuthenticationPrincipal CustomUserDetails userDetails) {
+        User user = userDetails.getUser(); // Access custom User object
+        return "Profile:\n" +
+                "Username: " + user.getUsername() + "\n" +
+                "Email: " + user.getEmail() + "\n" + userDetails.getAuthorities();
     }
 
 }
