@@ -2,12 +2,9 @@ package org.icollectthing.service;
 
 import org.icollectthing.model.entity.User;
 import org.icollectthing.repository.UserRepository;
-import org.icollectthing.security.CustomUserDetails;
 import org.jspecify.annotations.NonNull;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.core.userdetails.UserDetails;
-import org.springframework.security.core.userdetails.UserDetailsService;
-import org.springframework.security.core.userdetails.UsernameNotFoundException;
+
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -15,13 +12,10 @@ import java.util.List;
 import java.util.Optional;
 
 @Service
-public class UserService implements UserDetailsService{
+public class UserService {
 
     @Autowired
     private UserRepository userRepository;
-
-//    @Autowired
-//    private CollectionRepository collectionRepository;
 
     public UserService(UserRepository userRepository) {
         this.userRepository = userRepository;
@@ -41,7 +35,7 @@ public class UserService implements UserDetailsService{
         }
 
         // This type of solution if we want to leave objects
-        // that oser owns instead of deleting them
+        // that user owns instead of deleting them
 //        collectionRepository.findByOwner(existingUser.getId())
 //                .forEach((c) -> {
 //                    c.setOwner(null);
@@ -59,6 +53,11 @@ public class UserService implements UserDetailsService{
     public User findUserByEmail(String email) {
         return userRepository.findUserByEmail(email).orElse(null);
     }
+
+    public Optional<User> findUserByUsername(String username) {
+        return userRepository.findUserByUsername(username);
+    }
+
 
     public User createUser(User newUser) {
 
@@ -83,12 +82,8 @@ public class UserService implements UserDetailsService{
         return Optional.of(userRepository.save(existingUser));
     }
 
-    @Override
-    public UserDetails loadUserByUsername(@NonNull String username) throws UsernameNotFoundException {
-        User user = userRepository.findUserByUsername(username)
-                .orElseThrow(() -> new UsernameNotFoundException("User not found"));
-
-        CustomUserDetails userDetails = new CustomUserDetails(user);
-        return userDetails;
+    public boolean createUserRoleConnection(Long userId, Long roleId) {
+        return userRepository.insertUserRole(userId, roleId);
     }
+
 }

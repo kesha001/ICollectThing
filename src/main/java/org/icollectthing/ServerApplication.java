@@ -2,10 +2,14 @@ package org.icollectthing;
 
 import org.icollectthing.model.entity.Collection;
 import org.icollectthing.model.entity.Item;
+import org.icollectthing.model.entity.Role;
 import org.icollectthing.model.entity.User;
 import org.icollectthing.repository.CollectionRepository;
 import org.icollectthing.repository.ItemRepository;
+import org.icollectthing.repository.RoleRepository;
 import org.icollectthing.repository.UserRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;
@@ -15,8 +19,12 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.data.jdbc.core.mapping.AggregateReference;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
+import java.util.List;
+
 @SpringBootApplication()
 public class ServerApplication {
+    private static final Logger log = LoggerFactory.getLogger(ServerApplication.class);
+
     public static void main(String[] args) {
         SpringApplication.run(ServerApplication.class, args);
     }
@@ -30,6 +38,9 @@ public class ServerApplication {
 
     @Autowired
     CollectionRepository collectionRepository;
+
+    @Autowired
+    RoleRepository roleRepository;
 
     @Autowired
     PasswordEncoder passwordEncoder;
@@ -63,6 +74,34 @@ public class ServerApplication {
             itemRepository.save(item2);
             itemRepository.save(item3);
             itemRepository.save(item4);
+
+            roleRepository.save(new Role("ROLE_USER"));
+            roleRepository.save(new Role("ROLE_ADMIN"));
+
+            Role r = roleRepository.findById(1L).orElse(null);
+            Role r2 = roleRepository.findById(2L).orElse(null);
+
+            userRepository.insertUserRole(me.getId(), r.getId());
+            // MAY BE HANDLE IT SIMILAR IN USER SERVICE
+            try {
+                userRepository.insertUserRole(me.getId(), r.getId());
+            } catch(Exception e){
+                ;
+            }
+            userRepository.insertUserRole(me.getId(), r2.getId());
+
+            List<Long> roleIds = userRepository.findUsersRoleIdsByUserId(me.getId());
+
+            log.debug("HELLLLLLLLLLLLLLLOOOOOOOOOOOOOOOOOOOOOOOOOOOO");
+            log.debug(roleIds.toString());
+
+            List<Role> roles = (List<Role>) roleRepository.findAllById(roleIds);
+
+            log.debug(roles.toString());
+
+
+
+
         };
     }
 }

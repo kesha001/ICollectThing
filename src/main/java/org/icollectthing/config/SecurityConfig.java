@@ -1,5 +1,7 @@
 package org.icollectthing.config;
 
+import org.icollectthing.security.CustomUserDetails;
+import org.icollectthing.service.CustomUserDetailsService;
 import org.icollectthing.service.UserService;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -14,19 +16,26 @@ import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.factory.PasswordEncoderFactories;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.crypto.password.DelegatingPasswordEncoder;
 
+import org.springframework.security.provisioning.JdbcUserDetailsManager;
+import org.springframework.security.provisioning.UserDetailsManager;
 import org.springframework.security.web.SecurityFilterChain;
+
+import javax.sql.DataSource;
+
+import org.icollectthing.model.entity.User;
 
 @Configuration
 @EnableWebSecurity
 public class SecurityConfig {
 
     @Autowired
-    UserService userService;
+    CustomUserDetailsService userDetailsService;
 
     public SecurityConfig(UserService userService){
         userService = userService;
@@ -47,7 +56,7 @@ public class SecurityConfig {
     @Bean
     public AuthenticationManager authenticationManager() throws Exception {
         // https://docs.spring.io/spring-security/reference/servlet/authentication/passwords/dao-authentication-provider.html
-        DaoAuthenticationProvider authProvider = new DaoAuthenticationProvider(userService);
+        DaoAuthenticationProvider authProvider = new DaoAuthenticationProvider(userDetailsService);
         authProvider.setPasswordEncoder(passwordEncoder());
         return new ProviderManager(authProvider);
     }
@@ -61,13 +70,6 @@ public class SecurityConfig {
                                 .requestMatchers("/login", "/h2-console/**").permitAll()
                                 .anyRequest().authenticated()
                 )
-//                .formLogin(form ->
-//                        form
-//                                .defaultSuccessUrl("/api/users/profile", true)
-//                )
-//                .logout(logout -> logout
-//                        .logoutSuccessUrl("/login?logout") // Redirect after logout
-//                )
                 .httpBasic(Customizer.withDefaults())
                 .authenticationManager(this.authenticationManager());
 
@@ -78,22 +80,4 @@ public class SecurityConfig {
         return http.build();
     }
 
-
-//    @Bean
-//    UserDetailsManager users(DataSource dataSource) {
-//        UserDetails user = User.builder()
-//                .username("user")
-//                .password("{bcrypt}$2a$10$GRLdNijSQMUvl/au9ofL.eDwmoohzzS7.rmNSJZ.0FxO/BTk76klW")
-//                .roles("USER")
-//                .build();
-//        UserDetails admin = User.builder()
-//                .username("admin")
-//                .password("{bcrypt}$2a$10$GRLdNijSQMUvl/au9ofL.eDwmoohzzS7.rmNSJZ.0FxO/BTk76klW")
-//                .roles("USER", "ADMIN")
-//                .build();
-//        JdbcUserDetailsManager users = new JdbcUserDetailsManager(dataSource);
-//        users.createUser(user);
-//        users.createUser(admin);
-//        return users;
-//    }
 }
