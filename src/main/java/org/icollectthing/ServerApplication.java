@@ -75,8 +75,8 @@ public class ServerApplication {
             itemRepository.save(item3);
             itemRepository.save(item4);
 
-            roleRepository.save(new Role("ROLE_USER"));
-            roleRepository.save(new Role("ROLE_ADMIN"));
+            roleRepository.save(new Role("USER"));
+            roleRepository.save(new Role("ADMIN"));
 
             Role r = roleRepository.findById(1L).orElse(null);
             Role r2 = roleRepository.findById(2L).orElse(null);
@@ -89,6 +89,7 @@ public class ServerApplication {
                 ;
             }
             userRepository.insertUserRole(me.getId(), r2.getId());
+            userRepository.insertUserRole(me2.getId(), r.getId());
 
             List<Long> roleIds = userRepository.findUsersRoleIdsByUserId(me.getId());
 

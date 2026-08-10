@@ -5,6 +5,7 @@ import org.icollectthing.repository.UserRepository;
 import org.jspecify.annotations.NonNull;
 import org.springframework.beans.factory.annotation.Autowired;
 
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -84,6 +85,10 @@ public class UserService {
 
     public boolean createUserRoleConnection(Long userId, Long roleId) {
         return userRepository.insertUserRole(userId, roleId);
+    }
+
+    public List<Long> findUsersRoleIdsByUserId(Long userId){
+        return userRepository.findUsersRoleIdsByUserId(userId);
     }
 
 }

@@ -116,7 +116,7 @@ public class UserController {
         User user = userDetails.getUser(); // Access custom User object
         return "Profile:\n" +
                 "Username: " + user.getUsername() + "\n" +
-                "Email: " + user.getEmail() + "\n" + userDetails.getAuthorities();
+                "Email: " + user.getEmail() + "\n Authorities: " + userDetails.getAuthorities();
     }
 
 }
