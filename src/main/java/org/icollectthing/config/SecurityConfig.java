@@ -72,15 +72,15 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain securityFilterChain (HttpSecurity http) throws Exception {
         http
+                .httpBasic(Customizer.withDefaults())
+                .authenticationManager(this.authenticationManager())
                 .authorizeHttpRequests(authorize ->
                         authorize
                                 .requestMatchers("/login", "/h2-console/**").permitAll()
                                 .requestMatchers("/api/users/profile").hasRole("USER")
                                 .requestMatchers("/api/**").hasRole("ADMIN")
                                 .anyRequest().authenticated()
-                )
-                .httpBasic(Customizer.withDefaults())
-                .authenticationManager(this.authenticationManager());
+                );
 
         // Disable CSRF for H2 console (only for development!)
         http.csrf(csrf -> csrf.disable());

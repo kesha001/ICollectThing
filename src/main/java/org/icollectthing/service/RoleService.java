@@ -15,9 +15,21 @@ public class RoleService {
     @Autowired
     RoleRepository roleRepository;
 
-    public List<String> findAllById(List<Long> roleIds){
+    public List<String> findAllById(List<Long> roleIds) {
         return roleRepository.findAllById(roleIds).stream()
                 .map(Role::getName)
                 .toList();
     }
+
+    public List<Long> findAllByName(List<String> roleNames) {
+        return roleRepository.findAllByName(roleNames).stream()
+                .map(Role::getId)
+                .toList();
+    }
+
+    public boolean existsById(Long roleId) {
+        return roleRepository.existsById(roleId);
+    }
+
+
 }

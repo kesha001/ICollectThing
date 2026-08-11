@@ -1,5 +1,7 @@
 package org.icollectthing.controller;
 
+import jakarta.validation.Valid;
+import org.icollectthing.model.dto.UserRegisterDto;
 import org.icollectthing.model.dto.UsersCollectionsDto;
 import org.icollectthing.model.entity.Collection;
 import org.icollectthing.model.entity.User;
@@ -9,7 +11,11 @@ import org.icollectthing.service.ItemService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.validation.FieldError;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -24,7 +30,9 @@ import org.springframework.http.HttpStatus;
 
 import org.icollectthing.service.UserService;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("api/users")
@@ -38,6 +46,9 @@ public class UserController {
 
     @Autowired
     private final CollectionService collectionService;
+
+    @Autowired
+    private PasswordEncoder passwordEncoder;
 
     public UserController(UserService userService, ItemService itemService, CollectionService collectionService) {
         this.userService = userService;
@@ -67,9 +78,20 @@ public class UserController {
 
     @PostMapping("/")
     @ResponseStatus(HttpStatus.CREATED)
-    public ResponseEntity<User> createUser(@RequestBody User user){
+    public ResponseEntity<User> createUser(@Valid @RequestBody UserRegisterDto user){
 
-        User createdUser = userService.createUser(user);
+        // at first it was though to create new User object in userService
+        // but autowiring passwordEncoder there would create circular-reference issue
+        // because SecurityConfig autowires userService
+        User newUser = new User(
+                user.getUsername(),
+                user.getEmail(),
+                passwordEncoder.encode(user.getPasswordRaw())
+        );
+
+        newUser.setRoles(List.of("USER"));
+
+        User createdUser = userService.createUser(newUser);
         // TODO: Add more validations
 
         if (createdUser == null) {
@@ -117,6 +139,23 @@ public class UserController {
         return "Profile:\n" +
                 "Username: " + user.getUsername() + "\n" +
                 "Email: " + user.getEmail() + "\n Authorities: " + userDetails.getAuthorities();
+    }
+
+
+
+    // https://www.baeldung.com/spring-boot-bean-validation#the-exceptionhandler-annotation
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public Map<String, String> handleValidationExceptions(MethodArgumentNotValidException ex) {
+        Map<String, String> errors = new HashMap<>();
+
+        ex.getBindingResult().getAllErrors().forEach((error) -> {
+            String fieldName = ((FieldError) error).getField();
+            String errorMessage = error.getDefaultMessage();
+            errors.put(fieldName, errorMessage);
+        });
+
+        return errors;
     }
 
 }

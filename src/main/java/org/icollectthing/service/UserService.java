@@ -1,11 +1,14 @@
 package org.icollectthing.service;
 
+import org.icollectthing.model.dto.UserRegisterDto;
 import org.icollectthing.model.entity.User;
 import org.icollectthing.repository.UserRepository;
-import org.jspecify.annotations.NonNull;
+import org.icollectthing.security.Role;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 
-import org.springframework.data.repository.query.Param;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -15,8 +18,13 @@ import java.util.Optional;
 @Service
 public class UserService {
 
+    private static final Logger log = LoggerFactory.getLogger(UserService.class);
     @Autowired
     private UserRepository userRepository;
+
+    @Autowired
+    // careful with circular imports, need to keep that UserService imports role and not otherwise
+    private RoleService roleService;
 
     public UserService(UserRepository userRepository) {
         this.userRepository = userRepository;
@@ -60,16 +68,37 @@ public class UserService {
     }
 
 
-    public User createUser(User newUser) {
+    public User createUser(User user) {
 
-        User existingUser = this.findUserByEmail(newUser.getEmail());
+
+        User existingUser = this.findUserByEmail(user.getEmail());
 
         if (existingUser == null) {
-            return userRepository.save(newUser);
+            // here not sure if it's okay to add both user and roles separately
+            // what happens if user gets added but roles fail to added?
+
+            // role ids to add to the new saved user
+            // we need to persist roles in the db
+            List<String> userRoles = List.copyOf(user.getRoleNames());
+
+            List<Long> roleIds = roleService.findAllByName(userRoles);
+
+            User savedUser = userRepository.save(user);
+
+            roleIds.forEach(
+                    roleId ->
+                            this.createUserRoleConnection(savedUser.getId(), roleId)
+            );
+
+            return savedUser;
         }
-//        duplicate detected
+
+        log.trace("Could not create user");
         return null;
     }
+
+
+
 
     public Optional<User> updateUser(Long userId, User updatedUser) {
         User existingUser = userRepository.findById(updatedUser.getId()).orElse(null);
@@ -84,11 +113,22 @@ public class UserService {
     }
 
     public boolean createUserRoleConnection(Long userId, Long roleId) {
-        return userRepository.insertUserRole(userId, roleId);
+
+        // double check in case something went wrong before
+        if (this.existsById(userId) && roleService.existsById(roleId)){
+            return userRepository.insertUserRole(userId, roleId);
+        }
+
+        log.trace("Could not create user role connection");
+        return false;
     }
 
     public List<Long> findUsersRoleIdsByUserId(Long userId){
         return userRepository.findUsersRoleIdsByUserId(userId);
+    }
+
+    public boolean existsById(Long userId) {
+        return userRepository.existsById(userId);
     }
 
 }

@@ -41,6 +41,11 @@ public class User {
     @Transient
     private Set<Role> roles = new HashSet<>();
 
+    @Transient
+    // needed for persisting roles in db based on user object
+    // (need to have names without "ROLE_"
+    private Set<String> roleNames = new HashSet<>();
+
 
     public User() {}
 
@@ -84,6 +89,14 @@ public class User {
         return roles;
     }
 
+    public Set<String> getRoleNames() {
+        return roleNames;
+    }
+
+    private void setRoleNames(Collection<String> roleNames) {
+        this.roleNames = new HashSet<>(roleNames);
+    }
+
     /**
      * Converts a collection of Strings into {@link Role}
      * @param roles
@@ -93,6 +106,8 @@ public class User {
         this.roles = new HashSet<Role>(
                 roles.stream().map(Role::valueOf).toList()
         );
+        // need to keep consistent
+        this.setRoleNames(roles);
     }
 
     @Override
