@@ -93,7 +93,6 @@ public class ServerApplication {
 
             List<Long> roleIds = userRepository.findUsersRoleIdsByUserId(me.getId());
 
-            log.debug("HELLLLLLLLLLLLLLLOOOOOOOOOOOOOOOOOOOOOOOOOOOO");
             log.debug(roleIds.toString());
 
             List<Role> roles = (List<Role>) roleRepository.findAllById(roleIds);

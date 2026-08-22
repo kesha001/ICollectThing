@@ -152,8 +152,6 @@ public class User {
     }
 
     public boolean isEnabled() {
-//        return true;
-        log.debug("in is enabled: " + this.enabled);
         return this.enabled;
     }
 

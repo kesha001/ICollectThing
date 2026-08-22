@@ -64,9 +64,6 @@ public class UserService {
     }
 
     public Optional<User> findUserByUsername(String username) {
-        log.debug("in service BEFORE CALLING REPO");
-
-        log.debug("WHAT WE RECEIVE FROM REPO: " + userRepository.findUserByUsername(username));
         return userRepository.findUserByUsername(username);
     }
 
