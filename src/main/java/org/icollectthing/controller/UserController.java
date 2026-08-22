@@ -89,7 +89,11 @@ public class UserController {
         User newUser = new User(
                 user.getUsername(),
                 user.getEmail(),
-                passwordEncoder.encode(user.getPasswordRaw())
+                passwordEncoder.encode(user.getPasswordRaw()),
+                true,
+                true,
+                true,
+                true
         );
 
         newUser.setRoles(List.of("USER"));

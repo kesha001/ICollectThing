@@ -38,6 +38,18 @@ public class User {
     @Column(value="PASSWORD")
     private String password;
 
+    @Column(value="ACCOUNT_NOT_EXPIRED")
+    private boolean accountNotExpired;
+
+    @Column(value="ACCOUNT_NOT_LOCKED")
+    private boolean accountNotLocked;
+
+    @Column(value="CREDENTIAL_NOT_EXPIRED")
+    private boolean credentialsNotExpired;
+
+    @Column(value="ENABLED")
+    private boolean enabled;
+
     @Transient
     private Set<Role> roles = new HashSet<>();
 
@@ -79,6 +91,23 @@ public class User {
         this.username = username;
         this.email = email;
         this.password = password;
+
+        this.setAccountNotExpired(true);
+        this.setAccountNotLocked(true);
+        this.setCredentialsNotExpired(true);
+        this.setEnabled(true);
+    }
+
+    public User(String username, String email, String password,
+                boolean accountNotExpired, boolean accountNotLocked,
+                boolean credentialsNotExpired, boolean enabled) {
+        this.username = username;
+        this.email = email;
+        this.password = password;
+        this.accountNotExpired = accountNotExpired;
+        this.accountNotLocked = accountNotLocked;
+        this.credentialsNotExpired = credentialsNotExpired;
+        this.enabled = enabled;
     }
 
     public void setPassword(String password) {
@@ -110,6 +139,41 @@ public class User {
         this.setRoleNames(roles);
     }
 
+    public boolean isAccountNonExpired() {
+        return this.accountNotExpired;
+    }
+
+    public boolean isAccountNonLocked() {
+        return this.accountNotLocked;
+    }
+
+    public boolean isCredentialsNonExpired() {
+        return this.credentialsNotExpired;
+    }
+
+    public boolean isEnabled() {
+//        return true;
+        log.debug("in is enabled: " + this.enabled);
+        return this.enabled;
+    }
+
+
+    public void setAccountNotExpired(boolean accountNotExpired) {
+        this.accountNotExpired = accountNotExpired;
+    }
+
+    public void setAccountNotLocked(boolean accountNotLocked) {
+        this.accountNotLocked = accountNotLocked;
+    }
+
+    public void setCredentialsNotExpired(boolean credentialsNotExpired) {
+        this.credentialsNotExpired = credentialsNotExpired;
+    }
+
+    public void setEnabled(boolean enabled) {
+        this.enabled = enabled;
+    }
+
     @Override
     public int hashCode() {
         return Objects.hash(this.id, this.username, this.email);
@@ -129,8 +193,14 @@ public class User {
 
     @Override
     public String toString() {
-        return "User{" + "id=" + this.id + ", name='" + this.username + '\'' + ", email='" + this.email + '\'' + '}';
+        return "User{" + "id=" + this.id +
+                ", name='" + this.username + '\'' +
+                ", email='" + this.email + '\'' +
+                ", enabled='" + this.enabled + '\'' +
+                '}';
     }
+
+
 
 
 }

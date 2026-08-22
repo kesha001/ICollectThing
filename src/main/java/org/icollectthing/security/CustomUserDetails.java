@@ -59,25 +59,21 @@ public class CustomUserDetails implements UserDetails {
 
     @Override
     public boolean isAccountNonExpired() {
-        // TODO: CHANGE
-        return true;
+        return this.user.isAccountNonExpired();
     }
 
     @Override
     public boolean isAccountNonLocked() {
-        // TODO: CHANGE
-        return true;
+        return this.user.isAccountNonLocked();
     }
 
     @Override
     public boolean isCredentialsNonExpired() {
-        // TODO: CHANGE
-        return true;
+        return this.user.isCredentialsNonExpired();
     }
 
     @Override
     public boolean isEnabled() {
-        // TODO: CHANGE
-        return true;
+        return this.user.isEnabled();
     }
 }
