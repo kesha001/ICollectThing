@@ -1,6 +1,7 @@
 package org.icollectthing.controller;
 
 import jakarta.validation.Valid;
+import org.icollectthing.model.dto.UserDto;
 import org.icollectthing.model.dto.UserRegisterDto;
 import org.icollectthing.model.dto.UsersCollectionsDto;
 import org.icollectthing.model.entity.Collection;
@@ -58,22 +59,24 @@ public class UserController {
 
 //    do i need it?
     @GetMapping("/")
-    public ResponseEntity<List<User>> getUsers(){
+    public ResponseEntity<List<UserDto>> getUsers(){
 
         List<User> users = userService.findAllUsers();
 
-        return new ResponseEntity<List<User>>(users, HttpStatus.OK);
+        List<UserDto> usersDtos = users.stream().map(UserDto::new).toList();
+
+        return new ResponseEntity<List<UserDto>>(usersDtos, HttpStatus.OK);
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<User> getUserById(@PathVariable Long id){
+    public ResponseEntity<UserDto> getUserById(@PathVariable Long id){
         User user = userService.findUserById(id);
 
         if (user == null) {
             return new ResponseEntity<>(HttpStatus.NOT_FOUND);
         }
 
-        return new ResponseEntity<User>(user, HttpStatus.OK);
+        return new ResponseEntity<UserDto>(new UserDto(user), HttpStatus.OK);
     }
 
     @PostMapping("/")
@@ -100,6 +103,7 @@ public class UserController {
             return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
         }
         // user created
+        // for now we don't edit it to use userdto, to easier debug
         return new ResponseEntity<User>(createdUser, HttpStatus.CREATED);
     }
 
@@ -112,6 +116,7 @@ public class UserController {
             return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
         }
 
+
         return new ResponseEntity<User>(updatedUser, HttpStatus.OK);
     }
 
@@ -120,6 +125,7 @@ public class UserController {
     public void deleteUser(@PathVariable Long id) {
         userService.deleteUserById(id);
     }
+
 
     @GetMapping("/{id}/collections")
     public ResponseEntity<UsersCollectionsDto> getUserDetailsById(@PathVariable Long id){
@@ -130,7 +136,6 @@ public class UserController {
         List<Collection> userCollections = collectionService.findCollectionsByUserId(u.getId());
         return new ResponseEntity<UsersCollectionsDto>(new UsersCollectionsDto(u, userCollections), HttpStatus.OK);
     }
-
 
 
     @GetMapping("/profile")
