@@ -42,9 +42,9 @@ public class SecurityConfig {
     @Autowired
     CustomUserDetailsService userDetailsService;
 
-    public SecurityConfig(UserService userService){
-        userService = userService;
-    }
+//    public SecurityConfig(UserService userService){
+//        userService = userService;
+//    }
 
     @Bean
     public PasswordEncoder passwordEncoder() {

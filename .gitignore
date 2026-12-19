@@ -31,3 +31,11 @@ build/
 
 ### VS Code ###
 .vscode/
+
+.idea/
+
+application.properties
+
+notes*
+
+tmp.xml

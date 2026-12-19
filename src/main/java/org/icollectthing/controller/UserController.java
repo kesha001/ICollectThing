@@ -9,6 +9,8 @@ import org.icollectthing.model.entity.User;
 import org.icollectthing.security.CustomUserDetails;
 import org.icollectthing.service.CollectionService;
 import org.icollectthing.service.ItemService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -39,6 +41,7 @@ import java.util.Map;
 @RequestMapping("api/users")
 public class UserController {
 
+    private static final Logger log = LoggerFactory.getLogger(UserController.class);
     @Autowired
     private final UserService userService;
 
@@ -113,9 +116,12 @@ public class UserController {
 
     @PutMapping("/{id}")
     @ResponseStatus(HttpStatus.OK)
-    public ResponseEntity<User> updateUser(@PathVariable Long id, @RequestBody User user) {
-        User updatedUser = userService.updateUser(id, user).orElse(null);
+    public ResponseEntity<User> updateUser(@PathVariable Long id, @Valid @RequestBody UserDto user) {
+        log.debug("UPDATING USER: {}", id);
+        log.debug("NEW INFO {}", user);
 
+        User updatedUser = userService.updateUser(id, user).orElse(null);
+        log.debug("after retrieving UPDATED USER {}", updatedUser);
         if (updatedUser == null){
             return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
         }

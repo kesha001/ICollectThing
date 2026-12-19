@@ -1,5 +1,6 @@
 package org.icollectthing.service;
 
+import org.icollectthing.model.dto.UserDto;
 import org.icollectthing.model.dto.UserRegisterDto;
 import org.icollectthing.model.entity.User;
 import org.icollectthing.repository.UserRepository;
@@ -100,15 +101,16 @@ public class UserService {
 
 
 
-    public Optional<User> updateUser(Long userId, User updatedUser) {
-        User existingUser = userRepository.findById(updatedUser.getId()).orElse(null);
-
+    public Optional<User> updateUser(Long userId, UserDto updatedUser) {
+        log.debug("TRY TO SEARCH FOR USER WITH ID {}", userId);
+        User existingUser = userRepository.findById(userId).orElse(null);
+        log.debug("FOUND EXISTING USER FROM REPO {}", existingUser);
         if (existingUser == null) {
             return Optional.empty();
         }
 
         // TODO: may be more fields after adding or make constructor to update fields
-        existingUser.setUsername(updatedUser.getUsername());
+        existingUser.setUsername(updatedUser.username());
         return Optional.of(userRepository.save(existingUser));
     }
 
