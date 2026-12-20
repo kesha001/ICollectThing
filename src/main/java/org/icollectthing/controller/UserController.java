@@ -89,15 +89,7 @@ public class UserController {
         // at first it was though to create new User object in userService
         // but autowiring passwordEncoder there would create circular-reference issue
         // because SecurityConfig autowires userService
-        User newUser = new User(
-                user.getUsername(),
-                user.getEmail(),
-                passwordEncoder.encode(user.getPasswordRaw()),
-                true,
-                true,
-                true,
-                true
-        );
+        User newUser = userService.createUserInstance(user);
 
         newUser.setRoles(List.of("USER"));
 

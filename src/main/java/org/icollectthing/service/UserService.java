@@ -27,8 +27,25 @@ public class UserService {
     // careful with circular imports, need to keep that UserService imports role and not otherwise
     private RoleService roleService;
 
+    @Autowired
+    private PasswordEncoder passwordEncoder;
+
     public UserService(UserRepository userRepository) {
         this.userRepository = userRepository;
+    }
+
+    public User createUserInstance(UserRegisterDto user) {
+        User newUser = new User(
+                user.getUsername(),
+                user.getEmail(),
+                passwordEncoder.encode(user.getPasswordRaw()),
+                true,
+                true,
+                true,
+                true
+        );
+
+        return newUser;
     }
 
     public List<User> findAllUsers() {
