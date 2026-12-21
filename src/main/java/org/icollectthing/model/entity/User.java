@@ -128,6 +128,7 @@ public class User {
 
     /**
      * Converts a collection of Strings into {@link Role}
+     *
      * @param roles
      * @throws IllegalArgumentException if could not convert all values
      */
