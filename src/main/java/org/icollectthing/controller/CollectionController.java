@@ -2,6 +2,7 @@ package org.icollectthing.controller;
 
 
 import org.icollectthing.model.dto.CollectionRequestDto;
+import org.icollectthing.model.dto.CollectionsDetailsDto;
 import org.icollectthing.model.entity.Collection;
 import org.icollectthing.model.entity.Collection;
 import org.icollectthing.model.entity.Item;
@@ -67,12 +68,7 @@ public class CollectionController {
     @ResponseStatus(HttpStatus.CREATED)
     public ResponseEntity<Collection> createCollection(@RequestBody CollectionRequestDto newCollection) {
 
-//         Parse dto to actual object
-        Collection newCollectionParsed = new Collection(
-                newCollection.name(),
-                newCollection.description(),
-                AggregateReference.<User, Long>to(newCollection.ownerId())
-        );
+        Collection newCollectionParsed = collectionService.createCollectionInstance(newCollection);
 
         Collection createdCollection = collectionService.createCollection(newCollectionParsed);
 
@@ -82,13 +78,13 @@ public class CollectionController {
             return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
         }
 
-        return new ResponseEntity<Collection>(createdCollection, HttpStatus.OK);
+        return new ResponseEntity<Collection>(createdCollection, HttpStatus.CREATED);
     }
 
     @PutMapping("/{collectionId}")
     @ResponseStatus(HttpStatus.OK)
     public ResponseEntity<Collection> updateCollection(@PathVariable Long collectionId,
-                                                       @RequestBody Collection collection) {
+                                                       @RequestBody CollectionRequestDto collection) {
         Collection updatedCollection = collectionService.updateCollection(collectionId, collection);
 
         // TODO BETTER HANDLING?

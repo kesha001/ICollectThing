@@ -16,6 +16,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
+import org.springframework.context.annotation.Profile;
 import org.springframework.http.MediaType;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.test.context.support.WithMockUser;
@@ -103,14 +104,14 @@ public class UserControllerTest {
 
         UserRegisterDto userRegisterDto =
                 new UserRegisterDto(registerName, registerEmail, registerPass, registerPass);
-        UserRegisterDto exitingUserDto =
+        UserRegisterDto existingUserDto =
                 new UserRegisterDto(registerName, exitingEmail, registerPass, registerPass);
 
         User registeredUser = new User(registerName, registerEmail);
         User exitingUser = new User(registerName, exitingEmail);
 
         when(userService.createUserInstance(userRegisterDto)).thenReturn(registeredUser);
-        when(userService.createUserInstance(exitingUserDto)).thenReturn(exitingUser);
+        when(userService.createUserInstance(existingUserDto)).thenReturn(exitingUser);
 
         when(userService.createUser(registeredUser)).thenReturn(registeredUser);
         when(userService.createUser(exitingUser)).thenReturn(null);
@@ -118,7 +119,7 @@ public class UserControllerTest {
 
         ObjectMapper mapper = new ObjectMapper();
         String registeredUserjsonString = mapper.writeValueAsString(userRegisterDto);
-        String exitingUserjsonString = mapper.writeValueAsString(exitingUserDto);
+        String exitingUserjsonString = mapper.writeValueAsString(existingUserDto);
 
         // Created when all is good
         mockMvc.perform(post("/api/users/")
@@ -176,7 +177,7 @@ public class UserControllerTest {
 
     @Test
     @WithMockUser(roles = {"ADMIN"})
-    public void testDeleteDeletesUserCorrectly() throws Exception {
+    public void testDeletesUserCorrectly() throws Exception {
         long existingId = 5;
         long notExistingId = 9999;
 
