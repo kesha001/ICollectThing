@@ -86,9 +86,6 @@ public class UserController {
     @ResponseStatus(HttpStatus.CREATED)
     public ResponseEntity<User> createUser(@Valid @RequestBody UserRegisterDto user){
 
-        // at first it was though to create new User object in userService
-        // but autowiring passwordEncoder there would create circular-reference issue
-        // because SecurityConfig autowires userService
         User newUser = userService.createUserInstance(user);
 
         newUser.setRoles(List.of("USER"));

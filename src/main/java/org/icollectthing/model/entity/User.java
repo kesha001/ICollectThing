@@ -110,6 +110,9 @@ public class User {
         this.enabled = enabled;
     }
 
+    public void setId(long id) {
+        this.id = id;
+    }
     public void setPassword(String password) {
         this.password = password;
     }
@@ -186,6 +189,7 @@ public class User {
         if (!(o instanceof User))
             return false;
         User user = (User) o;
+        // check also if id is null?
         return Objects.equals(this.id, user.id) && Objects.equals(this.username, user.username)
                 && Objects.equals(this.email, user.email);
     }

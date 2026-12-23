@@ -3,6 +3,8 @@ package org.icollectthing.model.dto;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 
+import java.util.Objects;
+
 public class UserRegisterDto {
 
     @NotNull
@@ -58,5 +60,16 @@ public class UserRegisterDto {
 
     public void setPasswordRawConfirm(String passwordRawConfirm) {
         this.passwordRawConfirm = passwordRawConfirm;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (!(o instanceof UserRegisterDto that)) return false;
+        return Objects.equals(username, that.username) && Objects.equals(email, that.email);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(username, email);
     }
 }

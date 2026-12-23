@@ -116,8 +116,6 @@ public class UserService {
     }
 
 
-
-
     public Optional<User> updateUser(Long userId, UserDto updatedUser) {
         log.debug("TRY TO SEARCH FOR USER WITH ID {}", userId);
         User existingUser = userRepository.findById(userId).orElse(null);
