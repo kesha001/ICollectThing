@@ -56,6 +56,10 @@ public class CollectionController {
     public ResponseEntity<Collection> getCollectionById(@PathVariable Long collectionId) {
         Collection collection = collectionService.findCollectionById(collectionId);
 
+        if (collection == null) {
+            return new ResponseEntity<>(HttpStatus.NOT_FOUND);
+        }
+
         return new ResponseEntity<Collection>(collection, HttpStatus.OK);
     }
 
