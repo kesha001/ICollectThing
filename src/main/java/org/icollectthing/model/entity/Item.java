@@ -36,6 +36,13 @@ public class Item {
         this.collection = collection;
     }
 
+    public Item(String name, String description, long ownerId, long collectionId) {
+        this.name = name;
+        this.description = description;
+        this.owner = AggregateReference.<User, Long>to(ownerId);;
+        this.collection = AggregateReference.<Collection, Long>to(collectionId);;
+    }
+
     public AggregateReference<User, Long> getOwner() {
         return owner;
     }

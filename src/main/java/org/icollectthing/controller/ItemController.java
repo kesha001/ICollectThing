@@ -52,12 +52,7 @@ public class ItemController {
     @ResponseStatus(HttpStatus.CREATED)
     public ResponseEntity<Item> createItem(@RequestBody ItemRequestDto newItem) {
 
-        Item newItemParsed = new Item(
-                newItem.name(),
-                newItem.description(),
-                AggregateReference.<User, Long>to(newItem.ownerId()),
-                AggregateReference.<Collection, Long>to(newItem.collectionId())
-        );
+        Item newItemParsed = itemService.createItemInstance(newItem);
 
         Item createdItem = itemService.createItem(newItemParsed);
 
@@ -72,7 +67,7 @@ public class ItemController {
 
     @PutMapping("/{itemId}")
     @ResponseStatus(HttpStatus.OK)
-    public ResponseEntity<Item> updateItem(@PathVariable Long itemId, @RequestBody Item item) {
+    public ResponseEntity<Item> updateItem(@PathVariable Long itemId, @RequestBody ItemRequestDto item) {
         Item updatedItem = itemService.updateItem(itemId, item);
 
         if (updatedItem == null) {

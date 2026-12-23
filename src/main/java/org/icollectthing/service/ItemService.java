@@ -1,9 +1,13 @@
 package org.icollectthing.service;
 
+import org.icollectthing.model.dto.ItemRequestDto;
+import org.icollectthing.model.entity.Collection;
 import org.icollectthing.model.entity.Item;
 import org.icollectthing.model.entity.Item;
+import org.icollectthing.model.entity.User;
 import org.icollectthing.repository.ItemRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.jdbc.core.mapping.AggregateReference;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -30,11 +34,20 @@ public class ItemService {
         return itemRepository.findByOwner(userId);
     }
 
+    public Item createItemInstance(ItemRequestDto newItem) {
+        return new Item(
+                newItem.name(),
+                newItem.description(),
+                AggregateReference.<User, Long>to(newItem.ownerId()),
+                AggregateReference.<Collection, Long>to(newItem.collectionId())
+        );
+    }
+
     public Item createItem(Item newItem) {
         return itemRepository.save(newItem);
     }
 
-    public Item updateItem(Long itemId, Item updatedItem) {
+    public Item updateItem(Long itemId, ItemRequestDto updatedItem) {
         Item existingItem = itemRepository.findById(itemId).orElse(null);
 
         if (existingItem == null) {
@@ -42,8 +55,8 @@ public class ItemService {
         }
 
         // TODO: UPDATE ALSO OWNER AND COLLECTION?
-        existingItem.setName(updatedItem.getName());
-        existingItem.setDescription(updatedItem.getDescription());
+        existingItem.setName(updatedItem.name());
+        existingItem.setDescription(updatedItem.description());
 
         return itemRepository.save(existingItem);
     }
