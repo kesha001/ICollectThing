@@ -4,6 +4,7 @@ package org.icollectthing.model.entity;
 // Required identifier property not found for class spring
 // this error was because I used jakarta id not spring id
 import jakarta.validation.constraints.NotNull;
+import lombok.Builder;
 import org.icollectthing.security.Role;
 import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;

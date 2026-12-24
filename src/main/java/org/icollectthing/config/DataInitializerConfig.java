@@ -22,9 +22,9 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import java.util.List;
 
 @Configuration
-// Prevents this bean from loading when the "test" profile is active, Needed for integration tests
-// Integration tests then must have Profile("test")
-@Profile("!test")
+// Prevents this bean from loading when the "Integration-test" profile is active, Needed for integration tests
+// Integration tests then must have Profile("Integration-test")
+@Profile("!Integration-test")
 public class DataInitializerConfig {
     private static final Logger log = LoggerFactory.getLogger(DataInitializerConfig.class);
 
