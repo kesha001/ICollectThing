@@ -3,8 +3,6 @@ package org.icollectthing.model.entity;
 
 // Required identifier property not found for class spring
 // this error was because I used jakarta id not spring id
-import jakarta.validation.constraints.NotNull;
-import lombok.Builder;
 import org.icollectthing.security.Role;
 import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
@@ -14,12 +12,8 @@ import org.springframework.data.annotation.Id;
 import org.springframework.data.annotation.Transient;
 import org.springframework.data.relational.core.mapping.Table;
 import org.springframework.data.relational.core.mapping.Column;
-import org.springframework.security.core.GrantedAuthority;
-import org.springframework.security.core.userdetails.UserDetails;
-
 import java.util.Collection;
 import java.util.HashSet;
-import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 
