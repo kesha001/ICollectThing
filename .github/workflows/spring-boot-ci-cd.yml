@@ -30,4 +30,9 @@ jobs:
           distribution: 'temurin'
           cache: maven
       - name: Run tests
+        env:
+          SPRING_DATASOURCE_URL: jdbc:h2:mem:testdb;DB_CLOSE_ON_EXIT=true
+          SPRING_DATASOURCE_USERNAME: sa
+          SPRING_DATASOURCE_PASSWORD: password
+          SPRING_DATASOURCE_DRIVER_CLASS_NAME: org.h2.Driver
         run: ./mvnw -B verify --file pom.xml
