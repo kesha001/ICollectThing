@@ -19,7 +19,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import java.util.List;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
-@ActiveProfiles("Integration-test")
+@Profile("Integration-test")
 @Import(CustomSecurityTestConfig.class)
 public class UserAPIIntegrationTest {
     @LocalServerPort
