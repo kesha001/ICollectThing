@@ -41,4 +41,4 @@ jobs:
           SPRING_DATASOURCE_USERNAME: sa
           SPRING_DATASOURCE_PASSWORD: password
           SPRING_DATASOURCE_DRIVER_CLASS_NAME: org.h2.Driver
-        run: ./mvnw -B clean verify --file pom.xml -Dtest=none -DfailIfNoTests=false
+        run: ./mvnw -B clean verify -Dtest=none -DfailIfNoTests=false --file pom.xml
