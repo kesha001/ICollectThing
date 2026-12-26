@@ -11,7 +11,7 @@ permissions:
   packages: write
 
 jobs:
-  test:
+  unit-tests:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -21,10 +21,24 @@ jobs:
           java-version: '21'
           distribution: 'temurin'
           cache: maven
-      - name: Run tests
+      - name: Run unit tests
+        run: ./mvnw -B clean test --file pom.xml
+
+
+  integration-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up JDK 21
+        uses: actions/setup-java@v5
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+          cache: maven
+      - name: Run integration tests
         env:
           SPRING_DATASOURCE_URL: jdbc:h2:mem:testdb;DB_CLOSE_ON_EXIT=true
           SPRING_DATASOURCE_USERNAME: sa
           SPRING_DATASOURCE_PASSWORD: password
           SPRING_DATASOURCE_DRIVER_CLASS_NAME: org.h2.Driver
-        run: ./mvnw -B clean verify --file pom.xml
+        run: ./mvnw -B clean verify --file pom.xml -Dtest=none -DfailIfNoTests=false
